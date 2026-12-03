@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "repository": "sample-lab/paper-boat",
+  "target": {
+    "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "tree": "cccccccccccccccccccccccccccccccccccccccc"
+  },
+  "local": {
+    "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "tree": "cccccccccccccccccccccccccccccccccccccccc",
+    "dirty": false
+  },
+  "main": {
+    "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "tree": "cccccccccccccccccccccccccccccccccccccccc"
+  },
+  "expected_tag": "v1.0.0",
+  "tag": {
+    "name": "v1.0.0",
+    "kind": "annotated",
+    "object_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "ci": {
+    "workflow": "ci.yml",
+    "runs": [
+      {
+        "id": 101,
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": "completed",
+        "conclusion": "success",
+        "run_number": 3,
+        "run_attempt": 1
+      }
+    ]
+  },
+  "expected_assets": [
+    {
+      "name": "paper-boat.txt",
+      "file": "expected.txt"
+    }
+  ],
+  "release": {
+    "tag_name": "v1.0.0",
+    "draft": false,
+    "published_at": "2026-01-01T00:00:00Z",
+    "assets": [
+      {
+        "id": 201,
+        "name": "paper-boat.txt",
+        "size": 38,
+        "digest": "sha256:4278518232042561a388b80e3637b33b5956f9be70747f2ca7553e63b7c76399",
+        "file": "downloaded.txt"
+      }
+    ]
+  }
+}

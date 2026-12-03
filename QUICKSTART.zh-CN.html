@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShipReceipt · 第一次核对发布</title>
+<style>
+:root{color-scheme:light;--ink:#163331;--paper:#f8f5ed;--green:#105c49;--line:#b9c7b8;--soft:#e9efe3;--muted:#475d58}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.8 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:920px;margin:auto;padding:26px clamp(18px,5vw,66px) 60px}
+header{padding:16px 0 24px;border-top:5px solid var(--green);border-bottom:1px solid var(--line)}
+.brand{font-family:ui-monospace,monospace;color:var(--green);letter-spacing:.06em;font-size:.95rem}
+h1,h2,h3,p{margin:0 0 .65rem}h1{font:650 clamp(1.9rem,5vw,3.3rem)/1.24 Georgia,"Songti SC","SimSun",serif;letter-spacing:-.03em;margin:.7rem 0}
+h2{font-size:1.45rem;line-height:1.35;margin-top:2rem}h3{font-size:1rem}a{color:var(--green);text-underline-offset:3px}
+nav{display:flex;gap:1.4rem;flex-wrap:wrap;padding:.8rem 0;border-bottom:1px solid var(--line)}
+section{scroll-margin-top:2rem}pre{padding:1rem 1.2rem;background:#153634;color:#f7fbef;border-radius:6px;overflow:auto;line-height:1.6;font-size:.9rem}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.ticket{background:#fffef9;border:1px solid var(--line);border-left:5px solid var(--green);padding:1rem 1.3rem;margin:1.3rem 0}
+table{border-collapse:collapse;width:100%;text-align:left;margin:1rem 0}th,td{padding:.55rem .65rem;vertical-align:top;border-bottom:1px solid var(--line)}th{color:#314d44;background:#eaf0e5}
+tbody th{font-weight:600;width:25%;white-space:nowrap;background:transparent}
+.mark{font-weight:700;font-family:ui-monospace,monospace}.good{color:#176443}.bad{color:#8b331f}.wait{color:#805310}
+details{border:1px solid var(--line);padding:.6rem 1rem;margin:1rem 0;background:#fffef9}summary{color:var(--green);font-weight:650;cursor:pointer}
+footer{color:var(--muted);font-size:.9rem;margin-top:2rem;border-top:1px solid var(--line);padding-top:.7rem}
+@media(max-width:480px){body{font-size:15px}td,th{padding:.45rem .3rem}tbody th{white-space:normal}nav{gap:.8rem}}
+@media print{body{background:white}main{max-width:none;padding:0}nav{display:none}.ticket,pre,tr{break-inside:avoid}pre{white-space:pre-wrap;color:#073b32;background:#eee}}
+</style></head><body><main>
+<header><div class="brand">ShipReceipt / 1.0.0</div><h1>第一次核对发布</h1>
+<p>把准备发的文件和已经发布的文件放到同一张回执里。先用一条命令核对一艘“纸船”，再改动一个字，看看哪一项会变化。</p></header>
+<nav aria-label="目录"><a href="#run">运行示例</a><a href="#read">读回执</a><a href="#change">改一个字</a><a href="#real">核对自己的发布</a></nav>
+<section id="run"><h2>运行离线示例</h2>
+<p>准备 Python 3.9 或更新版本。把发布附件 <code>shipreceipt-1.0.0.pyz</code> 放在一个空文件夹，在该文件夹打开终端。macOS 和 Linux 运行以下命令。</p>
+<pre><code>python3 shipreceipt-1.0.0.pyz demo --out first-receipt</code></pre>
+<p>Windows PowerShell 使用 Python 启动器。</p><pre><code>py -3 shipreceipt-1.0.0.pyz demo --out first-receipt</code></pre>
+<details><summary>我使用源代码</summary><p>在包含 <code>shipreceipt</code> 目录的项目根目录运行。下文其余命令也可以把文件名换成 <code>-m shipreceipt</code>。</p><pre><code>python3 -m shipreceipt demo --out first-receipt</code></pre></details>
+<p>终端显示 <strong>PASS</strong> 后，双击 <code>first-receipt/receipt.html</code>。这次演示使用虚构的仓库、提交与发布记录，可全程断网。程序会同时保存 JSON 回执和可重跑的输入。</p>
+</section>
+<section id="read"><h2>读懂五行证据</h2>
+<div class="ticket"><h3>纸船样例 · v1.0.0</h3><p><code>sample-lab/paper-boat</code> 的目标提交由 40 个 <code>a</code> 组成。样例附件 <code>paper-boat.txt</code> 共 <strong>38 字节</strong>。打开每行的 <strong>Evidence</strong>，查看本次核对使用的原始值。</p></div>
+<table><thead><tr><th scope="col">回执行</th><th scope="col">读哪里</th></tr></thead><tbody>
+<tr><th scope="row">Local Git worktree</th><td>比较本地提交、目录树和待提交改动。演示从保存的记录读取；传入 <code>--repo</code> 后从本地 Git 读取。</td></tr>
+<tr><th scope="row">Remote main</th><td>分别比较提交 SHA 与 tree SHA。两个提交可以保存完全相同的文件树，提交身份仍有差异。</td></tr>
+<tr><th scope="row">Release tag</th><td>比较标签名及最终指向的提交。附注标签还带独立的标签对象 SHA。</td></tr>
+<tr><th scope="row">Workflow run</th><td>核对所选工作流、目标 SHA、运行序号、尝试次数和完成结果。旧提交的成功记录只能说明旧提交。</td></tr>
+<tr><th scope="row">Published asset bytes</th><td>按选定名称与发布附件 ID 找到下载副本，逐块计算两份文件的字节数和 SHA-256，并与 GitHub 记录比较。</td></tr>
+</tbody></table>
+<p><span class="mark good">PASS</span> 表示当前证据吻合。<span class="mark bad">DRIFT</span> 表示已观察到差异。<span class="mark wait">UNKNOWN</span> 表示缺少必需证据，例如没有下载权限或流程尚未结束。若同时存在差异和未知项，总结果是 DRIFT，各行保留各自的状态。</p>
+</section>
+<section id="change"><h2>改一个字，观察差异</h2>
+<p>用文本编辑器打开 <code>first-receipt/downloaded.txt</code>，将第一行的 <code>boat</code> 改成 <code>coat</code> 并保存。保留 <code>expected.txt</code> 和 <code>evidence.json</code> 的原样，再运行：</p>
+<pre><code>python3 shipreceipt-1.0.0.pyz check --evidence first-receipt/evidence.json --out changed-receipt</code></pre>
+<p>打开 <code>changed-receipt/receipt.html</code>。附件行会显示 <strong class="bad">DRIFT</strong>，其余四行仍为 PASS。即使文件名和字节数相同，散列也能显示这次内容变化。下一步应查对准备发布的构建产物与该附件 ID 的下载副本。</p>
+<p>将样例清单中的 <code>"ci"</code> 整项设为 <code>null</code>，用另一个新目录运行同一命令，就可以在工作流行看到 UNKNOWN。</p>
+</section>
+<section id="real"><h2>核对自己的发布</h2>
+<p>先准备要对比的本地构建文件、完整的目标提交 SHA、预期标签名和工作流文件名。已有 GitHub CLI 登录的电脑可以使用 <code>collect</code> 读取 GitHub.com。下面的仓库和 SHA 都是占位示例，运行前请替换。<code>--repo</code> 指向受信任的本地工作区。</p>
+<pre><code>python3 shipreceipt-1.0.0.pyz collect --github example/project --target aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --tag v1.0.0 --workflow ci.yml --repo . --asset dist/package.zip --out ../release-evidence</code></pre>
+<p>输出包含 <code>evidence.json</code>、所选文件的本地副本及两种回执。分享 <code>receipt.html</code> 即可阅读，自动化系统可读 <code>receipt.json</code>。分发整个证据目录前，检查其中的实际附件是否适合分享。</p>
+<details><summary>常见问题与退出码</summary><ul><li><strong>目录已存在</strong>：为每次运行选择新目录，其父目录需要已存在。</li><li><strong>权限不足或证据不全</strong>：展开相应行，查看下一步提示，再从有只读权限的账户重新收集。</li><li><strong>退出码</strong>：0 表示全部通过，1 表示已生成包含差异或未知项的回执，2 表示参数、输入或输出错误。</li><li><strong>可信范围</strong>：离线清单由提供者填写；回执记录其证据之间的关系。来源认证和签名核验应另行完成。</li></ul></details>
+</section><footer>ShipReceipt 1.0.0 · 独立 HTML 教程 · 无脚本，无外部资源</footer>
+</main></body></html>
