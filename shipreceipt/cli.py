@@ -51,6 +51,9 @@ def _manifest(path):
                      parse_constant=bad_constant, parse_int=bounded_integer)
     if not isinstance(obj, dict):
         raise ValueError("evidence must be a JSON object")
+    if ({"overall", "checks", "source"} <= obj.keys() and isinstance(obj["checks"], list)
+            and obj.keys().isdisjoint({"local", "main", "tag", "ci", "release", "expected_tag", "expected_assets"})):
+        raise ValueError("--evidence points to a receipt. Use evidence.json from the original demo or collect bundle.")
     return obj
 
 
@@ -70,7 +73,8 @@ def _parser():
     for cmd in (demo, check, collect):
         cmd.add_argument("--out", required=True, type=Path, metavar="NEW_DIR",
                          help="new output directory in an existing parent")
-    check.add_argument("--evidence", required=True, type=Path, metavar="JSON")
+    check.add_argument("--evidence", required=True, type=Path, metavar="JSON",
+                       help="evidence manifest, such as evidence.json from demo or collect")
     for cmd in (check, collect):
         cmd.add_argument("--repo", type=Path, metavar="WORKTREE", help="inspect a trusted local Git worktree")
     collect.add_argument("--github", required=True, metavar="OWNER/REPO")
@@ -152,7 +156,12 @@ def main(argv=None):
                 except OSError:
                     out.rmdir()
                     raise
-        print(overall.upper() + " · " + str(out / "receipt.json"))
+        receipt = str(out / "receipt.json")
+        try:
+            print(overall.upper() + " · " + receipt)
+        except UnicodeEncodeError:
+            # A limited terminal encoding must not change the saved verdict.
+            print(overall.upper() + " - " + ascii(receipt))
         return 0 if overall == "pass" else 1
     except (OSError, ValueError, RecursionError) as error:
         print("shipreceipt: " + str(error), file=sys.stderr)

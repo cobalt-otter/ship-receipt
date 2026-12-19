@@ -204,6 +204,26 @@ class ShipReceiptAcceptanceTests(unittest.TestCase):
         self.assertEqual(checks["ci"]["status"], "drift")
         self.assertIn("failure", json.dumps(checks["ci"]["proof"]))
 
+    def test_missing_attempt_on_older_run_does_not_hide_latest_result(self):
+        older = ci_run(TARGET_SHA, 5, run_attempt=None)
+        for conclusion, status, code in (("failure", "drift", 1), ("success", "pass", 0)):
+            latest = ci_run(TARGET_SHA, 6, conclusion)
+            for runs in ([older, latest], [latest, older]):
+                with self.subTest(conclusion=conclusion, first=runs[0]["run_number"]):
+                    self.manifest["ci"]["runs"] = runs
+                    checks, _ = self.receipt(exit_code=code, overall=status)
+                    self.assertEqual(checks["ci"]["status"], status)
+                    self.assertEqual(checks["ci"]["proof"]["selected_run"], latest)
+
+    def test_missing_attempt_on_potentially_latest_run_blocks_pass(self):
+        latest = ci_run(TARGET_SHA, 6)
+        for number in (None, 6, 7):
+            with self.subTest(number=number):
+                partial = dict(latest, id=None, run_number=number, run_attempt=None, conclusion=None)
+                self.manifest["ci"]["runs"] = [partial, latest]
+                checks, _ = self.receipt(exit_code=1, overall="unknown")
+                self.assertEqual(checks["ci"]["status"], "unknown")
+
     def test_newer_pending_attempt_cannot_use_older_success(self):
         self.manifest["ci"]["runs"] = [
             ci_run(TARGET_SHA, 6),

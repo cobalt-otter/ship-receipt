@@ -4,7 +4,7 @@ import json
 
 CSS = """
 :root{font:16px/1.55 system-ui,sans-serif;color:#192e36;background:#f4f6f3}
-*{box-sizing:border-box}body{margin:0}main{max-width:58rem;margin:auto;padding:2rem 1.25rem 4rem}
+*{box-sizing:border-box}body{margin:0;overflow-wrap:anywhere}main{max-width:58rem;margin:auto;padding:2rem 1.25rem 4rem}
 header{border-top:5px solid #215653;padding:1.3rem 0}h1{font:600 2.6rem/1.15 Georgia,serif;margin:.2rem 0}
 h2{font-size:1.1rem;margin:.2rem 0}p{margin:.5rem 0}.meta{color:#41555b;overflow-wrap:anywhere}
 section{background:white;border:1px solid #ccd7d4;border-radius:.5rem;padding:1.1rem 1.3rem;margin:1rem 0}

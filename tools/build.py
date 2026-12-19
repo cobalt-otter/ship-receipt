@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import io
 from pathlib import Path
+import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,4 +38,6 @@ if __name__ == "__main__":
             stream.write(data)
     except OSError as exc:
         parser.exit(2, "build: " + str(exc) + "\n")
+    # Preserve exact filenames in redirected checksums on legacy code pages.
+    sys.stdout.reconfigure(encoding=None if sys.stdout.isatty() else "utf-8", errors="backslashreplace")
     print(hashlib.sha256(data).hexdigest(), out.name)

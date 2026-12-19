@@ -345,6 +345,9 @@ def _ci_check(ci: Record, target_sha: Optional[str]) -> Record:
                       proof, "Re-export consistent records for the selected run and attempt.")
 
     for row in candidates:
+        # Attempts are ordered within a run, so an older run cannot overtake the latest.
+        if row["run_number"] is not None and row["run_number"] < latest[0]:
+            continue
         order = _run_order(row)
         if order is None or (row["head_sha"] is None and order >= latest):
             return _check("ci", "unknown", "A potentially newer target run lacks complete identity.",
