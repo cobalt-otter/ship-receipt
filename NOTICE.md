@@ -1,6 +1,6 @@
 # Dependencies and notices
 
-ShipReceipt's original Python code, HTML, documentation, and synthetic example are distributed under the [MIT License](LICENSE).
+ShipReceipt's original Python code, HTML, documentation, and synthetic example are distributed under the [MITNC-1.0](LICENSE).
 
 The source checkout and Python zipapp use only the Python standard library. Install Python separately under the [Python Software Foundation license](https://docs.python.org/3/license.html).
 

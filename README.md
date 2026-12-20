@@ -59,4 +59,6 @@ On one Apple Silicon Mac with Python 3.9.6, five separate zipapp processes ran t
 
 The suite runs offline using generated repositories, byte files and simulated GitHub responses. The CI workflow runs the suite and the packaged demo on Ubuntu, macOS and Windows. View actual outcomes in [GitHub Actions](https://github.com/cobalt-otter/ship-receipt/actions/workflows/ci.yml).
 
-[MIT license](LICENSE) · [Dependency notices](NOTICE.md) · [Changelog](CHANGELOG.md)
+[MITNC-1.0](LICENSE) · [Dependency notices](NOTICE.md) · [Changelog](CHANGELOG.md)
+
+本分支中本项目有权授权的原创材料使用 [MITNC-1.0](LICENSE)。已发布的旧版、第三方组件和单独标注许可的快照，均保留各自的原许可。
