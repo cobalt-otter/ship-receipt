@@ -616,13 +616,48 @@ def _release_check(release: Record, expected_tag: Optional[str],
     )
 
 
-def reconcile(data: Any, base: Path) -> Record:
+def _strict_keys(raw: Any, allowed: set[str], label: str) -> None:
+    if raw is None or not isinstance(raw, dict):
+        return
+    extra = sorted(str(key) for key in (set(raw) - allowed))
+    if extra:
+        raise ValueError(f"{label} has unknown field(s): {', '.join(extra)[:160]}")
+
+
+def reject_unknown_fields(data: Any) -> None:
+    """Reject misspelled/unexpected manifest keys when strict mode is requested."""
+    if not isinstance(data, dict):
+        return
+    _strict_keys(data, {"schema_version", "repository", "expected_tag", "expected_assets",
+                        "target", "local", "main", "tag", "ci", "release"}, "manifest")
+    for key in ("target", "local", "main"):
+        _strict_keys(data.get(key), {"sha", "tree"} | ({"dirty"} if key == "local" else set()), key)
+    _strict_keys(data.get("tag"), {"name", "kind", "object_sha", "commit_sha"}, "tag")
+    ci = data.get("ci")
+    _strict_keys(ci, {"workflow", "runs"}, "ci")
+    if isinstance(ci, dict) and isinstance(ci.get("runs"), list):
+        for i, row in enumerate(ci["runs"]):
+            _strict_keys(row, {"id", "head_sha", "status", "conclusion", "run_number", "run_attempt"},
+                         f"ci.runs[{i}]")
+    release = data.get("release")
+    _strict_keys(release, {"tag_name", "draft", "published_at", "assets"}, "release")
+    if isinstance(release, dict) and isinstance(release.get("assets"), list):
+        for i, row in enumerate(release["assets"]):
+            _strict_keys(row, {"id", "name", "size", "digest", "file"}, f"release.assets[{i}]")
+    if isinstance(data.get("expected_assets"), list):
+        for i, row in enumerate(data["expected_assets"]):
+            _strict_keys(row, {"name", "file"}, f"expected_assets[{i}]")
+
+
+def reconcile(data: Any, base: Path, *, strict_fields: bool = False) -> Record:
     """Return separate release checks for a v1 evidence manifest.
 
     Missing observations yield unknown. Known conflicts yield drift. Malformed
     records and unsafe asset paths raise ValueError. Asset paths use forward
     slashes and are relative to the supplied evidence directory.
     """
+    if strict_fields:
+        reject_unknown_fields(data)
     manifest = _normalize(data)
     target = manifest["target"]
     expected_tag = manifest["expected_tag"]
