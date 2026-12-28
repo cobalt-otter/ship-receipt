@@ -31,7 +31,7 @@ class EntryTests(unittest.TestCase):
     def test_version(self):
         result = self.invoke("--version")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("1.0.0", result.stdout)
+        self.assertIn("1.1.0", result.stdout)
 
     def test_demo_unknown_and_report(self):
         with tempfile.TemporaryDirectory() as temp:

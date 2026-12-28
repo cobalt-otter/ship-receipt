@@ -77,6 +77,11 @@ def _parser():
                        help="evidence manifest, such as evidence.json from demo or collect")
     for cmd in (check, collect):
         cmd.add_argument("--repo", type=Path, metavar="WORKTREE", help="inspect a trusted local Git worktree")
+    for cmd in (demo, check, collect):
+        cmd.add_argument("--summary-md", type=Path, metavar="NEW_FILE.md",
+                         help="also write a new Markdown summary outside --out (never overwrites)")
+    check.add_argument("--strict-fields", action="store_true",
+                       help="reject unknown manifest fields instead of treating them as absent")
     collect.add_argument("--github", required=True, metavar="OWNER/REPO")
     collect.add_argument("--tag", required=True)
     collect.add_argument("--workflow", required=True, metavar="ci.yml")
@@ -111,7 +116,7 @@ def _report(args, stage):
         source += " + local Git inspection"
     if args.command == "collect":
         _save_text(stage / "evidence.json", canonical(data))
-    report = reconcile(data, base)
+    report = reconcile(data, base, strict_fields=getattr(args, "strict_fields", False))
     report["source"] = source
     if "collected_at" in data:
         stamp = data["collected_at"]
@@ -132,6 +137,33 @@ def _report(args, stage):
     return report["overall"]
 
 
+def _save_summary_new(path, text, out):
+    target = path.resolve()
+    out_target = out.resolve()
+    if target == out_target or out_target in target.parents:
+        raise ValueError("--summary-md must be outside the --out directory")
+    if path.is_symlink() or path.exists():
+        raise ValueError("--summary-md target already exists or is a symlink")
+    if not path.parent.is_dir():
+        raise ValueError("--summary-md needs an existing parent directory")
+    content = text.encode("utf-8")
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(path, flags, 0o644)
+    info = os.fstat(fd)
+    complete = False
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(content)
+        complete = True
+    finally:
+        if not complete:
+            try:
+                if os.path.samestat(info, os.stat(path, follow_symlinks=False)):
+                    os.unlink(path)
+            except OSError:
+                pass
+
+
 def main(argv=None):
     args = _parser().parse_args(argv)
     out = args.out.absolute()
@@ -142,11 +174,22 @@ def main(argv=None):
             raise ValueError("--out already exists; choose a new directory")
         if not out.parent.is_dir():
             raise ValueError("--out needs an existing parent directory")
+        if args.summary_md is not None:
+            summary_target = args.summary_md.resolve()
+            if summary_target == out.resolve() or out.resolve() in summary_target.parents:
+                raise ValueError("--summary-md must be outside the --out directory")
+            if args.summary_md.is_symlink() or args.summary_md.exists() or not args.summary_md.parent.is_dir():
+                raise ValueError("--summary-md needs a fresh file name in an existing parent directory")
         # Publish the finished directory in one rename; temporary data is private to this run.
         with tempfile.TemporaryDirectory(dir=out.parent, prefix=".shipreceipt-") as tmp:
             stage = Path(tmp) / "result"
             stage.mkdir()
             overall = _report(args, stage)
+            if args.summary_md is not None:
+                from .report import render_summary
+
+                saved_report = json.loads((stage / "receipt.json").read_text(encoding="utf-8"))
+                _save_summary_new(args.summary_md, render_summary(saved_report), out)
             if os.name == "nt":
                 stage.rename(out)  # Windows rename refuses an existing destination.
             else:

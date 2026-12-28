@@ -10,6 +10,7 @@ In the source checkout:
 
 ```sh
 python3 -m shipreceipt demo --out first-receipt
+python3 -m shipreceipt check --evidence first-receipt/evidence.json --out second-receipt --summary-md summary.md --strict-fields
 ```
 
 Or download the single-file Python application from [Releases](https://github.com/cobalt-otter/ship-receipt/releases) and run it from any directory:

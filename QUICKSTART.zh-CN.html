@@ -54,4 +54,4 @@ footer{color:var(--muted);font-size:.9rem;margin-top:2rem;border-top:1px solid v
 <p>输出包含 <code>evidence.json</code>、所选文件的本地副本及两种回执。分享 <code>receipt.html</code> 即可阅读，自动化系统可读 <code>receipt.json</code>。分发整个证据目录前，检查其中的实际附件是否适合分享。</p>
 <details><summary>常见问题与退出码</summary><ul><li><strong>目录已存在</strong>：为每次运行选择新目录，其父目录需要已存在。</li><li><strong>权限不足或证据不全</strong>：展开相应行，查看下一步提示，再从有只读权限的账户重新收集。</li><li><strong>退出码</strong>：0 表示全部通过，1 表示已生成包含差异或未知项的回执，2 表示参数、输入或输出错误。</li><li><strong>可信范围</strong>：离线清单由提供者填写；回执记录其证据之间的关系。来源认证和签名核验应另行完成。</li></ul></details>
 </section><footer>ShipReceipt 1.0.0 · 独立 HTML 教程 · 无脚本，无外部资源</footer>
-</main></body></html>
+<p>1.1.0 起：可加 <code>--summary-md 新文件.md</code> 生成适合 GitHub Step Summary 的摘要（不覆盖已有文件）；核验 <code>--evidence</code> 时可用 <code>--strict-fields</code> 拒绝拼错的字段名（返回退出码 2）。</p></main></body></html>

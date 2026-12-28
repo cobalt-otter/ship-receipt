@@ -48,3 +48,26 @@ def render(report):
                     '</p>', time_html, '</header>', *sections, note_html,
                     '<footer>ShipReceipt v1.0.0 · Snapshot of the evidence supplied for this run. ',
                     'Open receipt.json for machine-readable values.</footer></main></html>'])
+
+
+def _summary_cell(value):
+    text = str(value).replace("\r\n", " ").replace("\r", " ").replace("\n", " ")
+    text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return text.replace("\\", "\\\\").replace("|", "\\|").replace("`", "&#96;")
+
+
+def render_summary(report):
+    """Render a GitHub Step Summary Markdown table from a reconciled receipt."""
+    lines = [
+        f"# ShipReceipt · {_summary_cell(report['overall'].upper())}",
+        "",
+        f"- Repository: `{_summary_cell(report.get('repository', ''))}`",
+        f"- Target: `{_summary_cell(report.get('target', {}).get('sha') or 'unknown')}`",
+        "",
+        "| Check | Status | Summary | Next action |",
+        "| --- | --- | --- | --- |",
+    ]
+    for check in report["checks"]:
+        lines.append("| " + " | ".join(_summary_cell(check[key]) for key in
+                                       ("id", "status", "summary", "next_action")) + " |")
+    return "\n".join(lines) + "\n"
